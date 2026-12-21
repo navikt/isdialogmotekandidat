@@ -155,7 +155,9 @@ class DialogmotekandidatStoppunktCronjobTest {
     fun `Update status of DialogmotekandidatStoppunkt and handles duplicate stoppunktPlanlagt`() {
         val stoppunktPlanlagtIDag = generateDialogmotekandidatStoppunktPlanlagt(kandidatFirstPersonident, LocalDate.now())
         createStoppunkt(stoppunktPlanlagtIDag)
-        (1..9).map { stoppunktPlanlagtIDag.copy(uuid = UUID.randomUUID()) }.forEach { createStoppunkt(it) }
+        repeat(9) {
+            createStoppunkt(generateDialogmotekandidatStoppunktPlanlagt(kandidatFirstPersonident, LocalDate.now()))
+        }
         val result = runBlocking { cronjob.runJob() }
         assertEquals(0, result.failed)
         assertEquals(10, result.updated)
