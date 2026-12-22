@@ -21,6 +21,7 @@ import no.nav.syfo.infrastructure.kafka.oppfolgingstilfelle.OPPFOLGINGSTILFELLE_
 import no.nav.syfo.infrastructure.kafka.oppfolgingstilfelle.OppfolgingstilfellePersonConsumer
 import no.nav.syfo.testhelper.ExternalMockEnvironment
 import no.nav.syfo.testhelper.UserConstants
+import no.nav.syfo.testhelper.consumerRecords
 import no.nav.syfo.testhelper.UserConstants.ARBEIDSTAKER_PERSONIDENTNUMBER
 import no.nav.syfo.testhelper.UserConstants.ARBEIDSTAKER_PERSONIDENTNUMBER_DOD
 import no.nav.syfo.testhelper.createDialogmotekandidatEndring
@@ -29,7 +30,6 @@ import no.nav.syfo.testhelper.getDialogmotekandidatEndringer
 import no.nav.syfo.testhelper.getDialogmotekandidatStoppunktList
 import no.nav.syfo.testhelper.generator.generateKafkaOppfolgingstilfellePerson
 import org.apache.kafka.clients.consumer.ConsumerRecord
-import org.apache.kafka.clients.consumer.ConsumerRecords
 import org.apache.kafka.clients.consumer.KafkaConsumer
 import org.apache.kafka.clients.producer.KafkaProducer
 import org.apache.kafka.clients.producer.ProducerRecord
@@ -74,7 +74,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
     }
 
     private fun pollRecords(vararg persons: KafkaOppfolgingstilfellePerson) {
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to persons.mapIndexed { index, person ->
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, index.toLong(), "key$index", person)
@@ -109,7 +109,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
             start = LocalDate.now().plusDays(130),
             oppfolgingstilfelleDurationInDays = 120,
         )
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", currentPerson),
@@ -150,7 +150,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
                 ),
             ),
         )
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", combinedPerson),
@@ -188,7 +188,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
             personIdentNumber = ARBEIDSTAKER_PERSONIDENTNUMBER,
             oppfolgingstilfelleDurationInDays = DIALOGMOTEKANDIDAT_STOPPUNKT_DURATION_DAYS + 1,
         )
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", first),
@@ -222,7 +222,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
             start = LocalDate.now().minusDays(130),
             oppfolgingstilfelleDurationInDays = 140,
         )
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", tilbakedatert),
@@ -260,7 +260,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
             oppfolgingstilfelleDurationInDays = 140,
         )
         ARENA_CUTOFF = tilbakedatertLastStart.plusDays(1)
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", tilbakedatert),
@@ -292,7 +292,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
             personIdentNumber = ARBEIDSTAKER_PERSONIDENTNUMBER,
             oppfolgingstilfelleDurationInDays = DIALOGMOTEKANDIDAT_STOPPUNKT_DURATION_DAYS
         )
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", notArbeidstaker),
@@ -317,7 +317,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
             oppfolgingstilfelleDurationInDays = DIALOGMOTEKANDIDAT_STOPPUNKT_DURATION_DAYS,
             dodsdato = LocalDate.now(),
         )
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", withDodsdato),
@@ -358,7 +358,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
             ),
             referanseTilfelleBitInntruffet = previousOnly.referanseTilfelleBitInntruffet.plusSeconds(1)
         )
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", previousOnly),
@@ -398,7 +398,7 @@ class KafkaOppfolgingstilfellePersonServiceTest {
                 ),
             ),
         )
-        val records = ConsumerRecords(
+        val records = consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(OPPFOLGINGSTILFELLE_PERSON_TOPIC, partition, 1L, "key1", notArbeidstakerLatest),

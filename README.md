@@ -19,7 +19,7 @@
 
 #### Requirements
 
-* JDK 21
+* JDK 25
 
 
 ### Build

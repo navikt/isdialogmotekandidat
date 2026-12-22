@@ -16,6 +16,7 @@ import no.nav.syfo.infrastructure.kafka.dialogmotestatusendring.DIALOGMOTE_STATU
 import no.nav.syfo.infrastructure.kafka.dialogmotestatusendring.DialogmoteStatusEndringConsumer
 import no.nav.syfo.testhelper.ExternalMockEnvironment
 import no.nav.syfo.testhelper.UserConstants.ARBEIDSTAKER_PERSONIDENTNUMBER
+import no.nav.syfo.testhelper.consumerRecords
 import no.nav.syfo.testhelper.createDialogmotekandidatEndring
 import no.nav.syfo.testhelper.dropData
 import no.nav.syfo.testhelper.getLatestDialogmoteFerdigstiltForPerson
@@ -23,7 +24,6 @@ import no.nav.syfo.testhelper.generator.generateDialogmotekandidatEndringStoppun
 import no.nav.syfo.testhelper.generator.generateKDialogmoteStatusEndring
 import no.nav.syfo.testhelper.getDialogmotekandidatEndringer
 import org.apache.kafka.clients.consumer.ConsumerRecord
-import org.apache.kafka.clients.consumer.ConsumerRecords
 import org.apache.kafka.clients.consumer.KafkaConsumer
 import org.apache.kafka.clients.producer.KafkaProducer
 import org.apache.kafka.clients.producer.ProducerRecord
@@ -137,7 +137,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
     @Test
     fun `creates new DialogmotekandidatEndring(not kandidat) when latest endring for person is kandidat and created before ferdigstilling`() {
         database.createDialogmotekandidatEndring(dialogmotekandidatEndringCreatedBeforeStatusEndring)
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     kDialogmoteStatusEndringOldFerdigstiltRecord,
@@ -166,7 +166,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
     @Test
     fun `creates no new DialogmotekandidatEndring when latest endring for person is kandidat and created after ferdigstilling`() {
         database.createDialogmotekandidatEndring(dialogmotekandidatEndringCreatedAfterStatusEndring)
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     kDialogmoteStatusEndringOldFerdigstiltRecord,
@@ -187,7 +187,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
 
     @Test
     fun `creates no new DialogmotekandidatEndring when no latest endring for person`() {
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     kDialogmoteStatusEndringOldFerdigstiltRecord,
@@ -207,7 +207,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
     @Test
     fun `creates new DialogmotekandidatEndring(not kandidat) when latest endring for person is kandidat and created before lukket`() {
         database.createDialogmotekandidatEndring(dialogmotekandidatEndringCreatedBeforeStatusEndring)
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     kDialogmoteStatusEndringInnkaltRecord,
@@ -231,7 +231,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
     @Test
     fun `creates no new DialogmotekandidatEndring when latest endring for person is kandidat and created after lukket`() {
         database.createDialogmotekandidatEndring(dialogmotekandidatEndringCreatedAfterStatusEndring)
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     kDialogmoteStatusEndringInnkaltRecord,
@@ -248,7 +248,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
 
     @Test
     fun `creates no new DialogmotekandidatEndring when no latest endring for person (lukket)`() {
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     kDialogmoteStatusEndringInnkaltRecord,
@@ -266,7 +266,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
     @Test
     fun `creates no new DialogmotekandidatEndring when latest endring for person is kandidat and created before innkalt`() {
         database.createDialogmotekandidatEndring(dialogmotekandidatEndringCreatedBeforeStatusEndring)
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(topicPartition to listOf(kDialogmoteStatusEndringInnkaltRecord))
         )
         dialogmoteStatusEndringConsumer.pollAndProcessRecords(consumer)
@@ -280,7 +280,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
     @Test
     fun `creates no new DialogmotekandidatEndring when latest endring for person is kandidat and created after innkalt`() {
         database.createDialogmotekandidatEndring(dialogmotekandidatEndringCreatedAfterStatusEndring)
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(topicPartition to listOf(kDialogmoteStatusEndringInnkaltRecord))
         )
         dialogmoteStatusEndringConsumer.pollAndProcessRecords(consumer)
@@ -300,7 +300,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
             moteTidspunkt = moteTidspunkt,
             endringsTidspunkt = statusEndringTidspunkt,
         )
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(
                 topicPartition to listOf(
                     ConsumerRecord(DIALOGMOTE_STATUS_ENDRING_TOPIC, partition, 5L, "key5", kDialogmoteStatusEndringEndret)
@@ -316,7 +316,7 @@ class KafkaDialogmoteStatusEndringServiceTest {
 
     @Test
     fun `creates no new DialogmotekandidatEndring when no latest endring for person (innkalt)`() {
-        every { consumer.poll(any<Duration>()) } returns ConsumerRecords(
+        every { consumer.poll(any<Duration>()) } returns consumerRecords(
             mapOf(topicPartition to listOf(kDialogmoteStatusEndringInnkaltRecord))
         )
         dialogmoteStatusEndringConsumer.pollAndProcessRecords(consumer)
